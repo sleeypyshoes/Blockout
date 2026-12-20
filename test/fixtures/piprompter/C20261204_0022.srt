@@ -1,0 +1,4 @@
+1
+00:00:01,147 --> 00:00:03,187
+This software handles everything for you.
+

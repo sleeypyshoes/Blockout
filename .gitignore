@@ -1,0 +1,8 @@
+node_modules/
+dist/
+RELEASES/
+*.zip
+Blockout brief.md
+Blockout handover.md
+TEST EXPORTS/
+dist/

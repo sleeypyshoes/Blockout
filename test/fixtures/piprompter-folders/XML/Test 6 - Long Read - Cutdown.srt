@@ -1,0 +1,224 @@
+1
+00:00:00,260 --> 00:00:01,760
+This is the long read.
+
+2
+00:00:02,340 --> 00:00:06,982
+It runs for about 4 minutes and is here to
+test the full-length recording from start
+
+3
+00:00:06,982 --> 00:00:07,640
+to finish.
+
+4
+00:00:07,830 --> 00:00:10,600
+A short tells you the system works.
+
+5
+00:00:11,380 --> 00:00:13,960
+A short test tells you the system works.
+
+6
+00:00:14,780 --> 00:00:16,490
+Picture a small studio.
+
+7
+00:00:16,950 --> 00:00:22,945
+Picture a small studio, one light, one
+microphone, a camera on a tripod, and a
+
+8
+00:00:22,945 --> 00:00:25,480
+screen under the lens
+with the words on it.
+
+9
+00:00:26,100 --> 00:00:29,460
+The person reading has done
+this before, but not often.
+
+10
+00:00:29,790 --> 00:00:31,720
+They are a little nervous.
+
+11
+00:00:32,140 --> 00:00:35,874
+They have 10 minutes of script and an
+hour before the room is needed by someone
+
+12
+00:00:35,874 --> 00:00:36,440
+else.
+
+13
+00:00:36,740 --> 00:00:37,730
+They press start.
+
+14
+00:00:37,990 --> 00:00:39,150
+The camera rolls.
+
+15
+00:00:39,290 --> 00:00:40,910
+The first line goes well.
+
+16
+00:00:41,320 --> 00:00:42,480
+and the second line.
+
+17
+00:00:42,660 --> 00:00:44,200
+The first line goes well.
+
+18
+00:00:44,580 --> 00:00:46,920
+The second line goes well also.
+
+19
+00:00:47,540 --> 00:00:50,340
+On the third line, they trip over a word.
+
+20
+00:00:50,830 --> 00:00:51,420
+Laugh.
+
+21
+00:00:51,710 --> 00:00:53,320
+Nobody stops the recording.
+
+22
+00:00:53,550 --> 00:00:55,240
+Nobody says take 2.
+
+23
+00:00:55,620 --> 00:00:59,720
+The words on the screen simply wait and
+move on when the line has been said
+
+24
+00:00:59,720 --> 00:01:00,520
+properly.
+
+25
+00:01:00,860 --> 00:01:05,620
+In the old way of working, every one
+of those stumbles is a job for later.
+
+26
+00:01:06,030 --> 00:01:08,290
+Somebody watches the whole recording back,
+
+27
+00:01:08,750 --> 00:01:10,640
+writing down where the good bits are.
+
+28
+00:01:11,100 --> 00:01:15,280
+It is slow and it is dull, and
+it is where mistakes creep in.
+
+29
+00:01:15,460 --> 00:01:16,980
+A line gets missed.
+
+30
+00:01:17,090 --> 00:01:21,399
+A worse take gets used because nobody
+noticed there was a better one.
+
+31
+00:01:21,700 --> 00:01:25,060
+When the prompter keeps the notes
+instead, none of that happens.
+
+32
+00:01:25,780 --> 00:01:27,520
+It knows which attempt was the last.
+
+33
+00:01:27,860 --> 00:01:31,240
+It can hear when a line was set in full
+and when it was abandoned halfway.
+
+34
+00:01:31,560 --> 00:01:33,090
+So the reader finishes
+
+35
+00:01:33,890 --> 00:01:35,200
+with 10 minutes to spare.
+
+36
+00:01:35,520 --> 00:01:36,360
+They press Stop.
+
+37
+00:01:36,740 --> 00:01:38,000
+And the camera cuts.
+
+38
+00:01:38,230 --> 00:01:42,160
+By the time they have packed away the
+light, the footage has come off the camera.
+
+39
+00:01:42,330 --> 00:01:44,470
+A few moments of that,
+the edit has been made.
+
+40
+00:01:44,470 --> 00:01:46,120
+every line in order,
+
+41
+00:01:46,600 --> 00:01:48,040
+the best take of each.
+
+42
+00:01:48,420 --> 00:01:50,080
+It goes to a shared folder.
+
+43
+00:01:50,120 --> 00:01:54,773
+An editor who might be at the desk or in
+another country even opens a project and
+
+44
+00:01:54,773 --> 00:01:55,400
+find it.
+
+45
+00:01:55,470 --> 00:01:57,990
+Their work starts where the
+interesting parts start.
+
+46
+00:01:58,380 --> 00:02:02,560
+Pace, music, pictures- the things
+that make a video worth watching.
+
+47
+00:02:03,020 --> 00:02:07,400
+And that's the whole idea, really, and
+this read has been one long test of it.
+
+48
+00:02:07,980 --> 00:02:12,160
+If you're watching this in a finished edit
+with no gaps and nothing out of place,
+
+49
+00:02:12,501 --> 00:02:14,439
+then it works at full
+length as well as that.
+
+50
+00:02:14,640 --> 00:02:18,000
+then it works at full length as
+well as it does for 30 seconds.
+
+51
+00:02:18,830 --> 00:02:21,570
+Thank you for sticking with
+it, and that's the end.

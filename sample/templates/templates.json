@@ -1,0 +1,5 @@
+[
+  { "id": "date-card", "name": "Date card", "file": "stat_card.png", "use": "A year or date that anchors the story", "fields": ["Date", "Caption"], "seconds": 4 },
+  { "id": "lower-third", "name": "Lower third", "file": "LT_blue.mov", "use": "Introduce a person, company or place by name", "fields": ["Name", "Role"], "seconds": 5 },
+  { "id": "big-number", "name": "Big number", "file": "BigNumber.mogrt", "use": "A statistic, figure or percentage", "fields": ["Number", "Label"], "seconds": 4 }
+]

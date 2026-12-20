@@ -1,0 +1,128 @@
+1
+00:00:01,276 --> 00:00:02,566
+This is the long read.
+
+2
+00:00:03,489 --> 00:00:08,649
+It runs for about 4 minutes and is here to test the full-length recording from start to finish.
+
+3
+00:00:12,977 --> 00:00:24,406
+A short test tells you the system works. A long one tells you whether it keeps working, whether the tracking stays with you, whether the files come through, and whether the edit is still the step at the end. And whether the edit is still the step at the end.
+
+4
+00:00:28,575 --> 00:00:35,145
+Picture a small studio, one light, one microphone, a camera on a tripod, and a screen under the lens with the words on it.
+
+5
+00:00:36,166 --> 00:00:39,166
+The person reading has done this before, but not often.
+
+6
+00:00:46,118 --> 00:00:46,868
+They're a little nervous. They have 10 minutes of script and an hour before the room is needed by somebody else. They press start.
+
+7
+00:00:47,326 --> 00:00:48,276
+The camera rolls.
+
+8
+00:00:49,129 --> 00:00:50,449
+And the first line goes well.
+
+9
+00:01:06,825 --> 00:01:08,275
+The second line goes well. The first line goes well.
+
+10
+00:01:09,196 --> 00:01:09,946
+and the second line.
+
+11
+00:01:18,026 --> 00:01:21,676
+Seems to go well as- The first line goes well. The second line goes well also. On the third line, they trip over a word. Laugh.
+
+12
+00:01:38,918 --> 00:01:43,328
+wait and move on when the line has been said properly. The words on the screen simply wait and move on when the line has been said properly.
+
+13
+00:01:49,156 --> 00:01:53,356
+In the old way of working, every one of those stumbles is a job for later.
+
+14
+00:01:54,106 --> 00:02:00,586
+Somebody watches the whole recording back with a notebook, writing down where the good hits are.
+
+15
+00:02:07,548 --> 00:02:14,328
+Somebody watches the whole recording back, writing down where the good bits are.
+
+16
+00:02:17,038 --> 00:02:20,677
+It is slow and it is dull, and it is where mistakes creep in.
+
+17
+00:02:21,309 --> 00:02:22,359
+A line gets missed.
+
+18
+00:02:27,435 --> 00:02:30,705
+A worse take gets used because nobody noticed there was a better one. When the prompter keeps the notes instead, none of that happens.
+
+19
+00:02:33,946 --> 00:02:35,574
+It knows which attempt was the last.
+
+20
+00:02:36,106 --> 00:02:39,226
+It can hear when a line was set in full and when it was abandoned halfway.
+
+21
+00:02:47,416 --> 00:02:50,674
+You can hear when a line was said in full and when it was abandoned halfway. So the reader finishes with 10 minutes to spare.
+
+22
+00:02:51,224 --> 00:02:52,174
+They press Stop.
+
+23
+00:02:52,627 --> 00:02:53,575
+And the camera cuts.
+
+24
+00:02:58,628 --> 00:03:02,378
+And the cameras cut. By the time they have packed away the light, the footage has come off the camera.
+
+25
+00:03:05,617 --> 00:03:11,067
+A few moments of that, the edit has been made. Every line in order, every line in order, the best take of each.
+
+26
+00:03:12,524 --> 00:03:13,474
+It goes to a shared folder.
+
+27
+00:03:14,242 --> 00:03:19,217
+An editor who might be at the desk or in another country even opens a project and find it.
+
+28
+00:03:24,554 --> 00:03:26,894
+Opens the project and finds the timeline already half-built. Their work starts where the interesting parts start.
+
+29
+00:03:27,526 --> 00:03:31,516
+Pace, music, pictures- the things that make a video worth watching.
+
+30
+00:03:32,919 --> 00:03:36,609
+And that's the whole idea, really, and this read has been one long test of it.
+
+31
+00:03:37,606 --> 00:03:43,516
+If you're watching this in a finished edit with no gaps and nothing out of place, then it works at full length as well as that.
+
+32
+00:03:54,918 --> 00:03:57,468
+Then it works at full- then it works at full length as well as it does- then it works at full length as well as it does for 30 seconds. Thank you for sticking with it, and that's the end.
+

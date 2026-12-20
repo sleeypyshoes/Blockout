@@ -1,0 +1,76 @@
+{
+  "name": "blockout",
+  "productName": "Blockout",
+  "version": "0.4.1",
+  "description": "Free, open-source B-roll, archive and graphics assistant. Reads your script, finds shots, and builds a draft timeline XML for Premiere, Resolve and Final Cut. Bring your own AI key, or use none.",
+  "license": "MIT",
+  "type": "module",
+  "main": "app/main.js",
+  "bin": {
+    "blockout": "bin/blockout.js"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist:win": "electron-builder --win --x64",
+    "release": "electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@xmldom/xmldom": "^0.9.12",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sleeypyshoes/blockout.git"
+  },
+  "build": {
+    "appId": "com.sleeypyshoes.blockout",
+    "productName": "Blockout",
+    "copyright": "MIT licence",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "app/**",
+      "src/**",
+      "bin/**",
+      "package.json",
+      "LICENSE*",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Blockout-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Blockout",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "sleeypyshoes",
+        "repo": "blockout",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

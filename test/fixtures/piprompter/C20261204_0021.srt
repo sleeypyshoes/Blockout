@@ -1,0 +1,52 @@
+1
+00:00:00,853 --> 00:00:04,963
+Hello and welcome to this demonstration of the Autocue system.
+
+2
+00:00:12,613 --> 00:00:17,893
+Today I'm gonna walk you through how this teleprompter works and why it might be useful for your video production workflow.
+
+3
+00:00:20,743 --> 00:00:26,833
+The system listens to your voice through the microphone and uses speech recognition to figure out where you are in the script.
+
+4
+00:00:27,463 --> 00:00:30,403
+It then scrolls the display automatically to keep up with you.
+
+5
+00:00:34,134 --> 00:00:42,354
+Now, what makes this different from a traditional teleprompter is that you don't need a separate operator. In fact, the software handles everything for you.
+
+6
+00:00:56,050 --> 00:01:18,940
+Now let me tell you about some of the key features. Automatic scrolling that follows your natural speaking pace. Backtrack detection, so if you make a mistake and restart a sentence, it rewinds with you. Low latency because everything runs locally on your machine. And privacy focus since your audio never leaves your computer.
+
+7
+00:01:23,167 --> 00:01:25,507
+Now I want to demonstrate the Backtrack detection.
+
+8
+00:01:35,619 --> 00:01:41,709
+When I make a mistake and go back to restart my sentence, the prompter should detect this and scroll back to match.
+
+9
+00:01:43,058 --> 00:01:43,718
+Let me try that now.
+
+10
+00:01:47,880 --> 00:01:53,590
+this sentence is designed for me to deliberately restart it partway through and see if the display follows.
+
+11
+00:01:55,539 --> 00:02:01,539
+This prompter supports bold text and italic text, which can help you emphasise certain words in your script.
+
+12
+00:02:02,383 --> 00:02:09,103
+You can also use headers to break up your content into logical sections, making it easier to navigate at a glance.
+
+13
+00:02:11,020 --> 00:02:13,000
+This subsection with a smaller header.
+

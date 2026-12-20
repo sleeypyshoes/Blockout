@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:04,500
+I've been obsessed with one tiny piece of silicon for most of my life.
+
+2
+00:00:04,500 --> 00:00:10,000
+In 1971, Intel released the 4004, the first commercial microprocessor.
+
+3
+00:00:10,000 --> 00:00:15,200
+It was designed by Federico Faggin and it held 2,300 transistors.
+
+4
+00:00:15,200 --> 00:00:21,000
+Today a chip the size of a fingernail is built in a cleanroom on a silicon wafer.
+
+5
+00:00:21,000 --> 00:00:26,500
+Every circuit board you own depends on a microprocessor like this one.
+
+6
+00:00:26,500 --> 00:00:32,000
+The same idea took the Apollo guidance computer to the Moon.
+
+7
+00:00:32,000 --> 00:00:37,000
+And honestly, I think that's the most beautiful thing humans have ever made.
+
+8
+00:00:37,000 --> 00:00:43,000
+Engineers still spend long nights typing code to squeeze out more speed.

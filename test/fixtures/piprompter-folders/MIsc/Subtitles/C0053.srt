@@ -1,0 +1,40 @@
+1
+00:00:01,094 --> 00:00:03,644
+A short tells you the system works.
+
+2
+00:00:05,516 --> 00:00:07,454
+A short test tells you the system works.
+
+3
+00:00:11,085 --> 00:00:12,585
+Picture a small studio.
+
+4
+00:00:16,241 --> 00:00:17,691
+They are a little nervous.
+
+5
+00:00:18,678 --> 00:00:22,602
+They have 10 minutes of script and an hour before the room is needed by someone else.
+
+6
+00:00:26,144 --> 00:00:27,294
+Nobody stops the recording.
+
+7
+00:00:27,673 --> 00:00:29,263
+Nobody says take 2.
+
+8
+00:00:36,644 --> 00:00:40,996
+A worse take gets used because nobody noticed there was a better one.
+
+9
+00:00:42,879 --> 00:00:26,301
+It knows which line was being read at every single moment.
+
+10
+00:00:26,301 --> 00:00:46,301
+It knows which line was being read at every moment.
+

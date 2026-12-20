@@ -1,0 +1,10 @@
+Session Test 6 - Long Read: 45 takes, 42 with sound.
+Camera A, C20261205_0014.MP4: 32 takes, 32 takes found by sound.
+Camera A, C20261205_0015.MP4: 10 takes, 8 takes found by sound, 2 put by the clock (take 34, 45).
+Camera B, C0052.MP4: 31 takes, 31 takes found by sound.
+Camera B, C0053.MP4: 10 takes, 8 takes found by sound, 2 put by the clock (take 34, 45).
+In /media/autocue/RCV_Disk/Autocue/sessions/2026-12-05 0244 Test 6 - Long Read:
+  XML/Test 6 - Long Read - Synced.xml: every clip in step, a marker on each take
+  XML/Test 6 - Long Read - Cutdown.xml: the takes in use, cut together, with its .srt beside it
+  MIsc/Subtitles: a .srt for each camera clip, on the clip's own time
+  Audio: the prompter mic, each run whole and in step with the picture: the edits cut into these

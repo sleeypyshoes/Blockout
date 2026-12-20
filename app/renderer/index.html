@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'">
+<title>Blockout</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="bar">
+  <div id="brand"><span class="mark" aria-hidden="true"></span>Blockout <small id="version"></small></div>
+  <div id="title">
+    <strong id="project-name">No project open</strong>
+    <span id="chips"></span>
+  </div>
+  <div class="tools">
+    <button id="undo" class="icon" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>&#8630;</button>
+    <button id="redo" class="icon" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>&#8631;</button>
+  </div>
+  <button id="update" class="update" hidden></button>
+  <button id="open-settings" class="icon gear" title="Settings" aria-label="Settings">&#9881;</button>
+  <button id="plan">Plan the draft</button>
+  <button id="export" class="primary" disabled>Build the timeline</button>
+</header>
+
+<div id="work">
+<aside id="setup">
+  <details open>
+    <summary>Presenter track</summary>
+    <div class="body">
+      <label class="pick"><span>PiPrompter session</span>
+        <button data-pick="folder" data-key="sessionPath" data-open="piprompter">Choose folder</button></label>
+      <label class="pick"><span>Or a synced timeline</span>
+        <button data-pick="presenterTimeline" data-key="presenterTimelinePath" data-open="xml">Choose XML</button></label>
+      <p class="hint">A PiPrompter session opens its Cutdown, one piece per take. A synced timeline from AnySync or Premiere opens its first video track.</p>
+      <button id="reopen" hidden>Open it again from disk</button>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Your files</summary>
+    <div class="body">
+      <label class="pick"><span>Script or captions</span>
+        <button data-pick="transcript" data-key="transcriptPath">Choose file</button></label>
+      <p class="hint">Not needed with a PiPrompter session. For a synced timeline, an .srt timed to it becomes the subtitles.</p>
+      <label class="pick"><span>Timeline to add to <em>optional</em></span>
+        <button data-pick="timeline" data-key="timelinePath">Choose XML</button></label>
+      <p class="hint">Only used without a presenter track: Blockout adds its tracks above this timeline.</p>
+      <label class="pick"><span>Save the draft to</span>
+        <button data-pick="folder" data-key="outDir">Choose folder</button></label>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Where to look</summary>
+    <div class="body">
+      <div class="feature">
+        <label class="switch"><input type="checkbox" data-feature="library"><i></i><span>My B-roll folder</span></label>
+        <div class="sub"><button data-pick="folder" data-key="libraryDir">Choose folder</button>
+          <p class="hint">Matches on file names, folder names and notes files. Nothing leaves this computer.</p></div>
+      </div>
+      <div class="feature">
+        <label class="switch"><input type="checkbox" data-feature="archive"><i></i><span>Archive and stock libraries</span></label>
+        <div class="sub" id="sources"></div>
+      </div>
+      <div class="feature">
+        <label class="switch"><input type="checkbox" data-feature="film"><i></i><span>Suggest shots for me to film</span></label>
+      </div>
+      <div class="feature">
+        <label class="switch"><input type="checkbox" data-feature="graphics"><i></i><span>My graphics templates</span></label>
+        <div class="sub"><button data-pick="folder" data-key="templatesDir">Choose folder</button></div>
+      </div>
+      <p class="hint">Blockout never generates footage or images, and never downloads from YouTube.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Notes for this video <em>optional</em></summary>
+    <div class="body">
+      <textarea id="brief" rows="3" placeholder="For example: a calm video essay on the history of microprocessors. Prefer archive stills over stock."></textarea>
+    </div>
+  </details>
+</aside>
+
+<main>
+  <div id="status" hidden></div>
+  <div id="warnings"></div>
+
+  <section id="stage">
+    <div id="empty">
+      <h2>Block out your timeline</h2>
+      <ol>
+        <li><b>Open the presenter track.</b> A PiPrompter session or a synced timeline, on the left.</li>
+        <li><b>Cut it down.</b> Trim, reorder and split the pieces on the timeline below.</li>
+        <li><b>Plan the draft.</b> Blockout finds candidates for each moment. You tick the ones you want.</li>
+        <li><b>Build the timeline.</b> An XML for Premiere, Resolve or Final Cut, with the paperwork.</li>
+      </ol>
+    </div>
+    <div id="inspector" hidden></div>
+    <div id="result" hidden></div>
+  </section>
+
+  <section id="deck" hidden>
+    <div id="deck-bar">
+      <code id="clock" title="Cursor position">00:00:00:00</code>
+      <span id="tl-hint"></span>
+      <div id="zoom">
+        <button id="zoom-out" class="icon" aria-label="Zoom out" title="Zoom out">&minus;</button>
+        <input id="zoom-slider" type="range" min="0" max="100" value="50" aria-label="Zoom">
+        <button id="zoom-in" class="icon" aria-label="Zoom in" title="Zoom in">+</button>
+        <button id="zoom-fit" title="Show the whole timeline">Fit</button>
+      </div>
+    </div>
+    <div id="timeline">
+      <div id="lane-names"></div>
+      <div id="tl-scroll"><div id="tl-inner"></div></div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="renderer.js"></script>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" class="dlg-head">
+    <h2 id="settings-title">Settings</h2>
+    <button class="icon" value="close" aria-label="Close">&#215;</button>
+  </form>
+  <div class="dlg-body">
+    <section>
+      <h3>Updates</h3>
+      <div class="row"><strong id="set-version"></strong><span id="update-status" class="hint"></span></div>
+      <div class="row">
+        <button id="check-update">Check for updates</button>
+        <button id="get-update" class="primary" hidden></button>
+      </div>
+      <label class="switch"><input type="checkbox" id="auto-update"><i></i><span>Download new versions automatically</span></label>
+      <p class="hint">New versions come from the Blockout releases on GitHub. A downloaded update installs when you close Blockout.</p>
+    </section>
+    <section>
+      <h3>AI helper <em>optional</em></h3>
+      <select id="provider" aria-label="AI provider"></select>
+      <div id="ai-fields">
+        <label class="field" id="model-row"><span>Model</span><input id="model" type="text" spellcheck="false"></label>
+        <label class="field" id="url-row"><span>Address</span><input id="baseUrl" type="text" spellcheck="false"></label>
+        <label class="field" id="key-row"><span>API key</span><input id="apiKey" type="password" autocomplete="off" spellcheck="false"></label>
+        <p class="hint" id="key-hint"></p>
+      </div>
+      <p class="hint" id="ai-hint"></p>
+    </section>
+    <section>
+      <h3>Archive</h3>
+      <label class="field wide"><span>Smallest picture</span>
+        <select id="min-width"><option value="0">Any size</option><option value="1280">1280 wide (720p)</option><option value="1920">1920 wide (1080p)</option><option value="3840">3840 wide (4K)</option></select></label>
+      <p class="hint">Smaller archive pictures are still shown, flagged as low resolution.</p>
+    </section>
+    <section>
+      <h3>About</h3>
+      <p class="hint">Blockout is free and open source (MIT licence). Your settings and keys stay on this computer.</p>
+      <div class="row">
+        <button id="open-data">Open the settings folder</button>
+        <button id="open-repo">Blockout on GitHub</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

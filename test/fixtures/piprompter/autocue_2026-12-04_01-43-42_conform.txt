@@ -1,0 +1,4 @@
+Session Sample Script: 16 takes, 14 with sound.
+Camera A, C20261204_0021.MP4: 13 takes, 13 takes found by sound.
+Camera A, C20261204_0022.MP4: 1 takes, 1 take found by sound.
+Written to C:\Users\editor\Videos\AUTOCUE\autocue_2026-12-04_01-43-42: autocue_2026-12-04_01-43-42_synced.xml, autocue_2026-12-04_01-43-42_cutdown.xml, a .srt for each clip, and <clip>_pi.wav (the prompter mic's takes laid out to the clip, in step with it to the sample). The cutdown uses the .srt from the zip.
