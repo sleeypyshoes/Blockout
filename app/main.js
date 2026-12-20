@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { makePlan, exportProject, openPresenter, DEFAULT_FEATURES, KINDS } from '../src/core/pipeline.js';
 import { applyEdit, presenterView, captions } from '../src/core/presenter.js';
 import { PROVIDERS } from '../src/core/llm.js';
+import { mediaPeaks } from '../src/core/peaks.js';
+import { existsSync } from 'node:fs';
 import { ARCHIVE_SOURCES, sourceList, searchArchive } from '../src/core/archive.js';
 import updaterPkg from 'electron-updater';
 
@@ -19,7 +21,7 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 const DEFAULTS = {
   transcriptPath: '', timelinePath: '', sessionPath: '', presenterTimelinePath: '', outDir: '', libraryDir: '', templatesDir: '', brief: '',
   features: { ...DEFAULT_FEATURES }, archiveSources: ['wikimedia', 'loc'], minWidth: 1920,
-  ai: { provider: 'none', models: {}, baseUrls: {} }, keys: {}, autoUpdate: true,
+  ai: { provider: 'none', models: {}, baseUrls: {} }, keys: {}, autoUpdate: true, lastDir: '', outDirAuto: false, lastOpenKind: '',
 };
 let settings = structuredClone(DEFAULTS);
 
@@ -82,25 +84,73 @@ ipcMain.handle('settings:set', safe(async (patch) => {
   await saveSettings();
   return publicSettings();
 }));
-ipcMain.handle('pick', safe(async (kind) => {
+ipcMain.handle('pick', safe(async (kind, key) => {
   const filters = {
     transcript: [{ name: 'Script or captions', extensions: ['srt', 'vtt', 'txt', 'md', 'json'] }],
     timeline: [{ name: 'FCP7 / Premiere XML', extensions: ['xml'] }],
     presenterTimeline: [{ name: 'Synced timeline (FCP7 / Premiere XML)', extensions: ['xml'] }],
   }[kind];
-  const res = await dialog.showOpenDialog(win, filters ? { properties: ['openFile'], filters } : { properties: ['openDirectory', 'createDirectory'] });
-  return res.canceled ? null : res.filePaths[0];
+  // Open where the last file or folder was chosen. Failing that, in the PiPrompter session.
+  const defaultPath = [settings.lastDir, settings.sessionPath, key && settings[key] && path.dirname(settings[key])].find((d) => d && existsSync(d));
+  const res = await dialog.showOpenDialog(win, { ...(filters ? { properties: ['openFile'], filters } : { properties: ['openDirectory', 'createDirectory'] }), ...(defaultPath ? { defaultPath } : {}) });
+  if (res.canceled) return null;
+  settings.lastDir = path.dirname(res.filePaths[0]);
+  if (key === 'outDir') settings.outDirAuto = false; // chosen by hand, so it is left alone from now on
+  if (key === 'transcriptPath') settings.transcriptAuto = false;
+  await saveSettings();
+  return res.filePaths[0];
+}));
+// The loudest sample in each slice of a sound file, for the waveforms on the timeline.
+const peakCache = new Map();
+ipcMain.handle('media:peaks', safe((file) => {
+  if (!peakCache.has(file)) peakCache.set(file, mediaPeaks(file));
+  return peakCache.get(file);
 }));
 // The presenter track lives here, in the main process, with an undo history.
 // The window sends edits as plain data and gets back a fresh view to draw.
 let presenter = null;
 const undo = [], redo = [];
-const view = () => (presenter ? { ...presenterView(presenter), canUndo: undo.length > 0, canRedo: redo.length > 0 } : null);
+// A small copy of a camera file plays and scrubs far more smoothly than the original.
+// Looks where cameras, Premiere, Resolve and AnySync leave them: beside the file or in a proxy folder next to it.
+const proxyCache = new Map();
+function findProxy(file) {
+  if (proxyCache.has(file)) return proxyCache.get(file);
+  const dir = path.dirname(file), stem = path.basename(file, path.extname(file));
+  const names = [`${stem}S03`, `${stem}_Proxy`, `${stem}_proxy`, `${stem}-proxy`, `${stem} proxy`, stem];
+  let hit = '';
+  search: for (const sub of ['Proxy', 'Proxies', 'SUB', 'ProxyMedia', 'Proxy Media', '']) {
+    for (const n of names) for (const ext of ['.MP4', '.mp4', '.mov', '.MOV']) {
+      const f = path.join(dir, sub, n + ext);
+      if (f !== file && existsSync(f)) { hit = f; break search; }
+    }
+  }
+  proxyCache.set(file, hit);
+  return hit;
+}
+const view = () => {
+  if (!presenter) return null;
+  const v = { ...presenterView(presenter), canUndo: undo.length > 0, canRedo: redo.length > 0 };
+  for (const s of Object.values(v.sources)) if (s.hasVideo && s.path) s.proxy = findProxy(s.path);
+  return v;
+};
 ipcMain.handle('presenter:open', safe(async (kind) => {
+  // Subtitles saved beside a synced timeline under the same name are picked up without being asked for.
+  if (kind !== 'piprompter' && settings.presenterTimelinePath && (!settings.transcriptPath || settings.transcriptAuto)) {
+    const srt = settings.presenterTimelinePath.replace(/\.xml$/i, '.srt');
+    settings.transcriptPath = existsSync(srt) ? srt : ''; settings.transcriptAuto = existsSync(srt);
+    await saveSettings();
+  }
   const p = await openPresenter(kind === 'piprompter'
     ? { kind, path: settings.sessionPath }
     : { kind: 'xml', path: settings.presenterTimelinePath, captionsPath: settings.transcriptPath });
   presenter = p; undo.length = 0; redo.length = 0;
+  settings.lastOpenKind = kind === 'piprompter' ? 'piprompter' : 'xml'; // opened again when Blockout next starts
+  // A session's draft goes in a Blockout folder inside it, unless a folder was chosen by hand.
+  if (kind === 'piprompter' && settings.transcriptAuto) { settings.transcriptPath = ''; settings.transcriptAuto = false; await saveSettings(); }
+  if (kind === 'piprompter' && (!settings.outDir || settings.outDirAuto)) {
+    settings.outDir = path.join(settings.sessionPath, 'Blockout'); settings.outDirAuto = true;
+  }
+  await saveSettings();
   return view();
 }));
 ipcMain.handle('presenter:get', safe(() => view()));
@@ -119,7 +169,7 @@ ipcMain.handle('presenter:undo', safe((again) => {
   presenter = JSON.parse(from.pop());
   return view();
 }));
-ipcMain.handle('presenter:close', safe(() => { presenter = null; undo.length = 0; redo.length = 0; return null; }));
+ipcMain.handle('presenter:close', safe(async () => { presenter = null; undo.length = 0; redo.length = 0; settings.lastOpenKind = ''; await saveSettings(); return null; }));
 
 ipcMain.handle('plan', safe(async () => {
   const input = { ...settings, keys: undefined, ai: aiConfig(), sourceKeys: sourceKeys() };

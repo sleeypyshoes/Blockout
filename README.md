@@ -8,6 +8,15 @@ There is no subscription and no account. If you want an AI model to read the scr
 
 > Status: early. Version 0.3 added the presenter track and 0.4 a new window, several picks per spot, YouTube links and paid libraries. The rest of this page still describes the 0.2 planner, which is being replaced step by step (see the brief).
 
+## New in 0.5
+
+- **A viewer you can play.** The cut plays with picture and sound, straight through every join. Space plays and pauses, Up and Down jump between cuts, Left and Right step a frame. Subtitles show on the picture, and so does whatever covers the presenter.
+- **A proper timeline.** Each piece shows frames from its clip and its waveform. The playhead can be dragged anywhere. Split (S), Trim start (Q), Trim end (W) and Delete sit above the timeline and act at the playhead.
+- **Choice of sound.** Hear the camera or the prompter mic, or the clean or raw voiceover.
+- **PiPrompter folders fill themselves in.** Choose the folder and Blockout lists the cut-down, synced timeline, subtitles, script and footage it found, and saves the draft to a Blockout folder inside it. The last session opens again when Blockout starts.
+- **File pickers remember** the last folder you used.
+- Camera proxies (Sony `S03`, or a `Proxy` folder beside the clip) are used for smoother playback when they exist.
+
 ## New in 0.4
 
 - **A new window.** Setup sits in a panel on the left, the timeline along the bottom with a ruler, a cursor you can drag, a zoom slider (or Ctrl and the mouse wheel) and Fit, and the details of whatever you select in the middle.

@@ -447,7 +447,7 @@ export function presenterView(p) {
   const { sources, words, ...rest } = p;
   return {
     ...rest,
-    sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { id, name: s.name, path: s.path, camera: s.camera, durationFrames: s.durationFrames, hasVideo: s.hasVideo }])),
+    sources: Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, { id, name: s.name, path: s.path, camera: s.camera, durationFrames: s.durationFrames, hasVideo: s.hasVideo, fps: realFps(s.rate || p.rate) }])),
     pieces: p.pieces.map((pc) => ({ ...pc, words: wordsIn(p, pc).map((w) => ({ text: w.text, start: w.start, end: w.end })) })),
     joins: joins(p),
     captions: captions(p),

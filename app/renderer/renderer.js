@@ -37,9 +37,12 @@ function paintSetup() {
   for (const btn of document.querySelectorAll('[data-pick]')) {
     const value = settings[btn.dataset.key];
     if (!btn.dataset.label) btn.dataset.label = btn.textContent;
-    btn.textContent = value ? baseName(value) : btn.dataset.label;
-    btn.title = value || '';
+    // With a PiPrompter session open, its own files stand in for the ones not chosen by hand.
+    const auto = !value && AUTO[btn.dataset.key]?.();
+    btn.textContent = value ? baseName(value) : auto ? auto.text : btn.dataset.label;
+    btn.title = value || (auto ? auto.title : '');
     btn.classList.toggle('set', !!value);
+    btn.classList.toggle('auto', !!auto);
     const clear = btn.parentElement.querySelector('.clear');
     if (clear) clear.hidden = !value;
   }
@@ -52,7 +55,23 @@ function paintSetup() {
     input.value = ''; input.placeholder = saved ? 'Key saved. Type to replace' : `Paste your ${meta.archiveSources[id].keyLabel}`;
   }
   $('#brief').value = settings.brief || '';
+  paintFound();
   paintAi();
+}
+const foundIn = () => (presenter?.origin?.kind === 'piprompter' ? presenter.origin.found : null);
+const AUTO = {
+  transcriptPath: () => { const f = foundIn(); return f && (f.subtitles || f.script) ? { text: 'From the session', title: [f.subtitles, f.script].filter(Boolean).join(' and ') } : null; },
+  timelinePath: () => (foundIn() ? { text: 'Not needed', title: 'The presenter track is the timeline.' } : null),
+};
+/** Lists what was found inside the PiPrompter folder, so nothing has to be picked by hand. */
+function paintFound() {
+  const box = $('#found'), f = foundIn();
+  box.hidden = !f;
+  if (!f) return;
+  const row = (label, value, text = baseName(value)) => (value ? h('li', {}, h('span', {}, label), h('code', { title: String(value) }, text)) : null);
+  fill(box, h('div', { class: 'label' }, 'Found in this folder'), h('ul', {},
+    row('Cut-down', f.cutdown), row('Synced timeline', f.synced), row('Subtitles', f.subtitles), row('Script', f.script),
+    h('li', { class: f.media === f.mediaTotal ? '' : 'miss' }, h('span', {}, 'Footage and sound'), h('code', {}, `${f.media} of ${f.mediaTotal} files`))));
 }
 
 function paintAi() {
@@ -110,7 +129,7 @@ function wireSetup() {
     const btn = e.target.closest('[data-pick]');
     if (!btn) return;
     e.preventDefault();
-    const chosen = await api.pick(btn.dataset.pick);
+    const chosen = await api.pick(btn.dataset.pick, btn.dataset.key);
     if (chosen) { await save({ [btn.dataset.key]: chosen }); paintSetup(); paintBar(); if (btn.dataset.open) openPresenter(btn.dataset.open); }
   });
   document.addEventListener('change', async (e) => {
@@ -141,8 +160,9 @@ function wireSetup() {
 // ---------- Opening things ----------
 function showWork() {
   $('#empty').hidden = true; $('#inspector').hidden = false; $('#deck').hidden = false;
+  $('#monitor').hidden = !presenter; $('#transport').hidden = !presenter; $('#edit-tools').hidden = !presenter; $('#sound').hidden = !presenter;
   $('#tl-hint').textContent = presenter
-    ? 'Drag a piece to reorder · drag its ends to trim · click to place the cursor · S splits · Delete removes'
+    ? 'Space plays · click or drag to move the playhead · drag a piece to reorder, its ends to trim'
     : 'Drag a block to move it · drag its ends to stretch it · click a script line to see what covers it';
 }
 
@@ -197,16 +217,17 @@ const SHORT = { broll: 'B-roll', archive: 'archive', graphic: 'graphics', film: 
 // ---------- Timeline ----------
 // Lanes mirror the tracks in the exported XML, top to bottom, with the presenter and the words underneath.
 const LANES = [
-  { id: 'graphic', label: 'Graphics', kinds: ['graphic'] },
-  { id: 'cover', label: 'Cover', kinds: ['broll', 'archive'] },
-  { id: 'film', label: 'To film', kinds: ['film'] },
+  { id: 'graphic', code: 'V3', label: 'Graphics', kinds: ['graphic'] },
+  { id: 'cover', code: 'V2', label: 'Cover', kinds: ['broll', 'archive'] },
+  { id: 'film', code: 'F', label: 'To film', kinds: ['film'] },
 ];
 const laneOf = (item) => LANES.find((l) => l.kinds.includes(item.kind));
 const MIN_LEN = 0.5;
 const ZMIN = 4, ZMAX = 400;
 
 const total = () => Math.max(...project.beats.map((b) => b.end), ...project.items.map((i) => i.end || 0), presenter ? presenter.duration / presenter.fps : 0, 1);
-const fitZoom = () => Math.max(ZMIN, Math.min(160, ($('#tl-scroll').clientWidth - 24) / total()));
+const fitZoom = () => Math.max(ZMIN, Math.min(160, ($('#tl-scroll').clientWidth - 40) / total()));
+const laneName = (cls, code, label) => h('div', { class: cls }, h('b', { class: 'code' }, code), h('span', {}, label));
 const pxPerSec = () => zoom || fitZoom();
 const beatOf = (item) => project.beats.find((b) => b.id === item.beat);
 const picksOf = (item) => item.picks || (item.picks = item.selected >= 0 ? [item.selected] : []);
@@ -221,22 +242,22 @@ function paintAll() { paintBar(); paintTimeline(); paintInspector(); }
 
 function paintTimeline() {
   if (!project) return;
-  const pps = pxPerSec(), len = total(), width = Math.ceil(len * pps) + 24;
+  const pps = pxPerSec(), len = total(), width = Math.ceil(len * pps) + 40;
   const place = (el, start, end) => { el.style.left = `${start * pps}px`; el.style.width = `${Math.max(6, (end - start) * pps - 1)}px`; };
   const inner = $('#tl-inner'); inner.style.width = `${width}px`;
 
   // Ruler: a label at each major step, with lighter ticks between.
-  const step = [1, 2, 5, 10, 15, 30, 60, 120, 300].find((s) => s * pps >= 84) || 600;
+  const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300].find((s) => s * pps >= 84) || 600;
   inner.style.setProperty('--major', `${step * pps}px`);
   inner.style.setProperty('--minor', `${(step / (step % 3 === 0 && step > 5 ? 3 : 5)) * pps}px`);
   const ruler = h('div', { id: 'ruler' });
-  for (let t = 0; t <= len; t += step) { const m = h('span', {}, tc(t).slice(0, 8)); m.style.left = `${t * pps}px`; ruler.append(m); }
+  for (let t = 0; t <= len + step; t += step) { const m = h('span', {}, step < 1 ? tc(t) : tc(t).slice(0, 8)); m.style.left = `${t * pps}px`; ruler.append(m); }
 
   const names = [], rows = [];
   for (const lane of LANES) {
     const items = project.items.filter((i) => lane.kinds.includes(i.kind));
     const cls = `lane l-${lane.id}${items.length ? '' : ' bare'}`;
-    names.push(h('div', { class: cls }, h('i', { class: 'dot' }), lane.label));
+    names.push(laneName(cls, lane.code, lane.label));
     const row = h('div', { class: cls, 'data-lane': lane.id });
     for (const item of items) {
       const picks = picksOf(item), c = item.candidates?.[picks[0]];
@@ -252,10 +273,11 @@ function paintTimeline() {
     rows.push(row);
   }
   if (presenter) {
-    names.push(h('div', { class: 'lane l-presenter' }, h('i', { class: 'dot' }), presenter.audioOnly ? 'Voiceover' : 'Presenter'), h('div', { class: 'lane l-words' }, h('i', { class: 'dot' }), 'Subtitles'));
+    const sound = presenter.audioOnly ? ' sound' : '';
+    names.push(laneName(`lane l-presenter${sound}`, presenter.audioOnly ? 'A1' : 'V1', presenter.audioOnly ? 'Voiceover' : 'Presenter'), laneName('lane l-words subs', 'S', 'Subtitles'));
     rows.push(...presenterLanes(pps));
   } else {
-    names.push(h('div', { class: 'lane l-words' }, h('i', { class: 'dot' }), 'Script'));
+    names.push(laneName('lane l-words', 'S', 'Script'));
     rows.push(h('div', { class: 'lane l-words' }, project.beats.map((b) => {
       const item = project.items.find((i) => i.beat === b.id);
       const block = h('button', { class: `block beat${item && item.kind !== 'none' ? ' covered' : ''}${b.id === selected ? ' sel' : ''}`, 'data-beat': b.id, 'data-script': '1', title: b.text }, h('span', {}, b.text));
@@ -263,20 +285,40 @@ function paintTimeline() {
       return block;
     })));
   }
-  const cur = h('div', { id: 'cursor', 'aria-hidden': 'true', hidden: cursor == null }, h('i'));
-  if (cursor != null) cur.style.left = `${(cursor / fps()) * pps}px`;
+  const head = play.on ? play.f : cursor;
+  const cur = h('div', { id: 'cursor', 'aria-hidden': 'true', hidden: head == null }, h('i'));
+  if (head != null) cur.style.transform = `translateX(${(head / fps()) * pps}px)`;
   fill($('#lane-names'), h('div', { class: 'corner' }), names);
   fill(inner, ruler, rows, cur);
   $('#clock').textContent = tc((cursor ?? 0) / fps());
+  $('#length').textContent = presenter ? `/ ${tc(presenter.duration / presenter.fps)}` : '';
   $('#zoom-slider').value = String(Math.round((Math.log(pps / ZMIN) / Math.log(ZMAX / ZMIN)) * 100));
+  nowCaption = null; markCaption((head ?? 0) / fps());
+  if (presenter) { queueWaves(); fillStrips(); }
 }
 
-/** Moves the cursor without redrawing the whole timeline. */
-function setCursor(frame, { inspect = true } = {}) {
-  cursor = frame == null ? null : Math.max(0, Math.round(frame));
+/** Lights the subtitle under the playhead. */
+let nowCaption = null;
+function markCaption(t) {
+  if (!presenter) return;
+  const i = presenter.captions.findIndex((c) => t >= c.start && t < c.end);
+  if (i === nowCaption) return;
+  nowCaption = i;
+  document.querySelector('.block.caption.now')?.classList.remove('now');
+  if (i >= 0) document.querySelector(`.block.caption[data-i="${i}"]`)?.classList.add('now');
+}
+/** Draws the playhead at a point on the timeline (frames, fractions allowed) and nothing else. */
+function moveHead(f) {
+  cursor = Math.max(0, Math.round(f));
   const el = $('#cursor');
-  if (el) { el.hidden = cursor == null; if (cursor != null) el.style.left = `${(cursor / fps()) * pxPerSec()}px`; }
-  $('#clock').textContent = tc((cursor ?? 0) / fps());
+  if (el) { el.hidden = false; el.style.transform = `translateX(${(f / fps()) * pxPerSec()}px)`; }
+  $('#clock').textContent = tc(cursor / fps());
+  markCaption(f / fps());
+}
+/** Moves the playhead without redrawing the whole timeline, and shows that moment in the viewer. */
+function setCursor(frame, { inspect = true } = {}) {
+  if (frame == null) { cursor = null; const el = $('#cursor'); if (el) el.hidden = true; } else moveHead(Math.round(frame));
+  if (presenter && !play.on) syncMedia();
   if (inspect) paintInspector();
 }
 
@@ -324,7 +366,10 @@ function wireTimeline() {
   const frameAt = (e) => ((e.clientX - inner.getBoundingClientRect().left) / pxPerSec()) * fps();
   inner.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    if (e.target.closest('#ruler')) { scrub = true; inner.setPointerCapture(e.pointerId); setCursor(frameAt(e), { inspect: false }); return; }
+    const blockHit = e.target.closest('.block');
+    if (e.target.closest('#ruler') || (presenter && (!blockHit || blockHit.classList.contains('caption')))) {
+      scrub = true; inner.setPointerCapture(e.pointerId); inner.classList.add('scrubbing'); seekTo(frameAt(e), { inspect: false }); return;
+    }
     if (e.target.closest('.block.piece')) { pieceDown(e); return; }
     const block = e.target.closest('.block');
     if (!block || !block.dataset.beat) return;
@@ -336,7 +381,7 @@ function wireTimeline() {
     drag.block.setPointerCapture(e.pointerId);
   });
   inner.addEventListener('pointermove', (e) => {
-    if (scrub) { setCursor(frameAt(e), { inspect: false }); return; }
+    if (scrub) { seekTo(frameAt(e), { inspect: false }); return; }
     if (pdrag) { pieceMove(e); return; }
     if (!drag) return;
     const dx = e.clientX - drag.x;
@@ -355,7 +400,7 @@ function wireTimeline() {
     paintWhen(item);
   });
   const finish = (e) => {
-    if (scrub) { scrub = false; paintInspector(); return; }
+    if (scrub) { scrub = false; inner.classList.remove('scrubbing'); paintInspector(); return; }
     if (pdrag) { pieceUp(e); return; }
     if (drag?.moved) { paintTimeline(); paintInspector(); } drag = null;
   };
@@ -398,7 +443,33 @@ function wireTimeline() {
     if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomTo(pxPerSec() * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - scroll.getBoundingClientRect().left); }
     else if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); scroll.scrollLeft += e.deltaY; }
   }, { passive: false });
-  window.addEventListener('resize', () => { if (project && !zoom) paintTimeline(); });
+  window.addEventListener('resize', () => { if (project && !zoom) paintTimeline(); else if (presenter) { queueWaves(); fillStrips(); } });
+  let stripTimer = 0;
+  scroll.addEventListener('scroll', () => { clearTimeout(stripTimer); stripTimer = setTimeout(fillStrips, 80); }, { passive: true });
+
+  // The tools above the timeline act at the playhead. They never take the keyboard focus, so Space still plays.
+  $('#deck-bar').addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  $('#tool-split').addEventListener('click', toolSplit);
+  $('#tool-head').addEventListener('click', () => toolTrim('in'));
+  $('#tool-tail').addEventListener('click', () => toolTrim('out'));
+  $('#tool-delete').addEventListener('click', toolDelete);
+  document.addEventListener('keydown', (e) => {
+    if (!presenter || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, dialog')) return;
+    const k = e.key, at = play.on ? play.f : (cursor ?? 0);
+    if (k === ' ') { if (e.target.closest('button:not(.block)')) return; togglePlay(); }
+    else if (e.target.closest('.block:not(.piece)') || e.altKey) return;
+    else if (k === 'ArrowUp') jumpCut(-1);
+    else if (k === 'ArrowDown') jumpCut(1);
+    else if (k === 'Home') seekTo(0);
+    else if (k === 'End') seekTo(presenter.duration);
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') seekTo(Math.round(at) + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? Math.round(presenter.fps) : 1));
+    else if (k === 's' || k === 'S') toolSplit();
+    else if (k === 'q' || k === 'Q') toolTrim('in');
+    else if (k === 'w' || k === 'W') toolTrim('out');
+    else if (k === 'Delete' || k === 'Backspace') toolDelete();
+    else return;
+    e.preventDefault();
+  });
 }
 
 // ---------- Inspector: the details of whichever block is selected ----------
@@ -536,8 +607,10 @@ function showPresenter(view) {
   presenter = view;
   if (!project) project = { beats: [], items: [], fps: view.fps, warnings: [], allowed: [], templates: [], planner: 'none' };
   if (selPiece && !pieceById(selPiece)) selPiece = null;
-  if (cursor != null && cursor > view.duration) cursor = null;
+  cursor = Math.min(cursor ?? 0, view.duration);
+  paintListen();
   showWork(); paintAll();
+  if (!play.on) syncMedia(true);
 }
 
 async function openPresenter(kind) {
@@ -545,11 +618,14 @@ async function openPresenter(kind) {
   busy = true; status(kind === 'piprompter' ? 'Opening the PiPrompter session' : 'Opening the synced timeline');
   try {
     const view = await api.openPresenter(kind);
-    lastOpen = kind; selPiece = view.pieces[0]?.id || null; selected = null; cursor = null; zoom = 0;
+    lastOpen = kind; selPiece = view.pieces[0]?.id || null; selected = null; cursor = 0; zoom = 0;
     project = null; $('#result').hidden = true;
+    resetPlayer();
     status('');
     showPresenter(view);
     paintWarnings();
+    settings = await api.getSettings(); // opening may have filled in the subtitles and the folder to save to
+    paintSetup(); paintBar();
     $('#reopen').hidden = false;
   } catch (e) { status(e.message, true); }
   busy = false;
@@ -570,8 +646,9 @@ async function undoPresenter(again) {
 /** Drops the presenter track. With nothing planned either, the window goes back to its start. */
 async function closePresenter() {
   try { await api.closePresenter(); } catch { /* nothing open */ }
+  resetPlayer();
   presenter = null; selPiece = null; cursor = null; lastOpen = null;
-  $('#reopen').hidden = true;
+  $('#reopen').hidden = true; $('#monitor').hidden = true;
   if (!project?.beats.length) {
     project = null;
     $('#empty').hidden = false; $('#inspector').hidden = true; $('#deck').hidden = true; $('#result').hidden = true;
@@ -591,13 +668,16 @@ function selectPiece(id) {
 function presenterLanes(pps) {
   const fp = pf();
   const place = (el, s, e) => { el.style.left = `${(s / fp) * pps}px`; el.style.width = `${Math.max(6, ((e - s) / fp) * pps - 1)}px`; };
-  const lane = h('div', { class: 'lane l-presenter' });
+  const lane = h('div', { class: `lane l-presenter${presenter.audioOnly ? ' sound' : ''}` });
   const lines = [...new Set(presenter.pieces.map((p) => p.line ?? p.id))];
   for (const pc of presenter.pieces) {
     const said = pc.words.map((w) => w.text).join(' ');
+    const pic = presenter.sources[pc.src]?.hasVideo;
     const block = h('button', { class: `block piece tone${lines.indexOf(pc.line ?? pc.id) % 2}${pc.id === selPiece ? ' sel' : ''}`, 'data-piece': pc.id, title: `${pc.name}${said ? ': ' + said : ''}`,
       'aria-label': `${pc.name}, ${tc(pc.start / fp)} to ${tc(pc.end / fp)}` },
-    h('span', { class: 'name' }, pc.name), h('span', { class: 'said' }, said), h('i', { class: 'grip l' }), h('i', { class: 'grip r' }));
+    pic ? h('div', { class: 'strip', 'data-piece': pc.id }) : null,
+    h('canvas', { class: 'wave', 'data-piece': pc.id }),
+    h('span', { class: 'name' }, pc.name), h('i', { class: 'grip l' }), h('i', { class: 'grip r' }));
     place(block, pc.start, pc.end);
     lane.append(block);
   }
@@ -606,8 +686,8 @@ function presenterLanes(pps) {
     t.style.left = `${(j.at / fp) * pps}px`;
     lane.append(t);
   }
-  const subs = h('div', { class: 'lane l-words' }, presenter.captions.map((c) => {
-    const b = h('div', { class: 'block caption', title: c.text }, h('span', {}, c.text));
+  const subs = h('div', { class: 'lane l-words subs' }, presenter.captions.map((c, i) => {
+    const b = h('div', { class: 'block caption', 'data-i': String(i), title: c.text }, h('span', {}, c.text));
     place(b, c.start * fp, c.end * fp);
     return b;
   }));
@@ -668,7 +748,7 @@ function pieceUp(e) {
   if (!d.moved) {
     // A click places the cursor, snapped to the start of a word when one is close.
     const rect = $('#tl-inner').getBoundingClientRect();
-    setCursor(snapFrame(d.pc, ((e.clientX - rect.left) / d.pps) * pf(), d.pps, 'start'));
+    seekTo(snapFrame(d.pc, ((e.clientX - rect.left) / d.pps) * pf(), d.pps, 'start'));
     return;
   }
   const pc = d.pc;
@@ -703,19 +783,28 @@ function removePiece(pc) {
   editPresenter({ op: 'delete', id: pc.id }, next?.id);
 }
 
-// Keyboard: Alt+arrows move a piece, S splits at the cursor, Delete removes it, arrows step between pieces.
+// Keyboard on a piece: Alt+arrows move it earlier or later. The other keys work anywhere (see wireTimeline).
 function pieceKey(e) {
   const pc = pieceById(e.target.closest('.block.piece').dataset.piece);
-  if (!pc) return;
-  const i = presenter.pieces.indexOf(pc);
-  if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) movePieceBy(pc, e.key === 'ArrowLeft' ? -1 : 1);
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    const next = presenter.pieces[i + (e.key === 'ArrowLeft' ? -1 : 1)];
-    if (next) { selectPiece(next.id); document.querySelector(`.block.piece[data-piece="${next.id}"]`)?.focus(); }
-  } else if (e.key.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey) splitAtCursor(pc);
-  else if (e.key === 'Delete' || e.key === 'Backspace') removePiece(pc);
-  else return;
+  if (!pc || !e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  movePieceBy(pc, e.key === 'ArrowLeft' ? -1 : 1);
   e.preventDefault();
+}
+/** The tools act on the piece under the playhead. */
+function underHead() {
+  if (play.on) stopPlay();
+  const pc = presenter.pieces.find((p) => cursor > p.start && cursor < p.end);
+  if (!pc) status('Put the playhead inside a piece first, not on a cut.', true);
+  return pc;
+}
+function toolSplit() { const pc = underHead(); if (pc) { selPiece = pc.id; splitAtCursor(pc); } }
+function toolTrim(side) { const pc = underHead(); if (pc) { selPiece = pc.id; trimToCursor(pc, side); } }
+function toolDelete() {
+  const pc = pieceById(selPiece);
+  if (!pc) { status('Select a piece to delete.', true); return; }
+  if (presenter.pieces.length < 2) { status('This is the last piece, so it stays.', true); return; }
+  if (play.on) stopPlay();
+  removePiece(pc);
 }
 
 const JOIN_TEXT = {
@@ -742,7 +831,7 @@ function paintPieceInspector(box) {
   const words = pc.words.length ? h('div', { class: 'words' }, pc.words.map((w) => h('button', {
     class: `word${cursor != null && Math.abs(cursor - Math.round(w.start)) < 1 ? ' at' : ''}`,
     title: `${tc(w.start / fp)}. Put the cursor here`,
-    onclick: () => setCursor(Math.max(pc.start, Math.round(w.start))),
+    onclick: () => seekTo(Math.max(pc.start, Math.round(w.start))),
   }, w.text))) : h('div', { class: 'why' }, 'No subtitles fall inside this piece.');
 
   const heard = pc.heard && pc.script && pc.heard.replace(/\W/g, '').toLowerCase() !== pc.script.replace(/\W/g, '').toLowerCase();
@@ -852,9 +941,13 @@ async function runExport() {
   wireSetup();
   wireSettings();
   wireTimeline();
+  wirePlayer();
   paintSetup();
   paintBar();
   api.onProgress((m) => { if (busy) status(m); });
   $('#version').textContent = meta.version ? `v${meta.version}` : '';
   if (api.onUpdate) { api.onUpdate(showUpdate); showUpdate(await api.getUpdate()); }
+  // Carry on where the last visit left off.
+  const again = settings.lastOpenKind;
+  if (again && settings[again === 'piprompter' ? 'sessionPath' : 'presenterTimelinePath']) openPresenter(again);
 })();

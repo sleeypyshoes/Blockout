@@ -1,7 +1,7 @@
 {
   "name": "blockout",
   "productName": "Blockout",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Free, open-source B-roll, archive and graphics assistant. Reads your script, finds shots, and builds a draft timeline XML for Premiere, Resolve and Final Cut. Bring your own AI key, or use none.",
   "license": "MIT",
   "type": "module",

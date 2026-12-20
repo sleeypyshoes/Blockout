@@ -197,6 +197,13 @@ export async function openPiPrompterSession(folder) {
   }
   if (!placed) warnings.push('No subtitles were found in this session, so the presenter track has no words under it.');
 
+  // What was found in the folder, for the window to show.
+  const rel = (f) => (f ? path.relative(folder, f).replace(/\\/g, '/') : '');
+  presenter.origin.found = {
+    cutdown: rel(files.cutdown), synced: rel(files.synced), subtitles: placed ? (presenter.words.some((w) => w.take != null) ? 'word timings from the prompter' : rel(files.cutSrt)) : '',
+    script: rel(files.session), takes: takes.length,
+    media: Object.values(presenter.sources).filter((s) => existsSync(s.path)).length, mediaTotal: Object.keys(presenter.sources).length,
+  };
   presenter.script = session?.text || '';
   presenter.warnings = [...new Set(warnings)];
   return { presenter: layout(presenter), session, files, warnings: presenter.warnings };

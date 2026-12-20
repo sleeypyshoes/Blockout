@@ -215,3 +215,36 @@ test('a voiceover session opens as a sound-only presenter track, the raw sound k
 test('a folder that holds several sessions asks for one of them', async () => {
   await assert.rejects(openPiPrompterSession(path.join(root, 'test', 'fixtures')), /holds \d+ PiPrompter sessions/);
 });
+
+test('waveform peaks are read from WAV files and from PCM sound inside camera MP4 files', async () => {
+  const { wavPeaks, mp4Peaks, mediaPeaks } = await import('../src/core/peaks.js');
+  const { mkdtemp, writeFile: write } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const dir = await mkdtemp(path.join(tmpdir(), 'blockout-peaks-'));
+  // One second of silence, then one second of a loud tone: 16-bit, 8000 Hz, mono.
+  const rate = 8000, frames = rate * 2;
+  const sample = (i) => (i < rate ? 0 : Math.round(Math.sin(i / 3) * 20000));
+  const wav = Buffer.alloc(44 + frames * 2);
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + frames * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(frames * 2, 40);
+  for (let i = 0; i < frames; i++) wav.writeInt16LE(sample(i), 44 + i * 2);
+  await write(path.join(dir, 'a.wav'), wav);
+  const w = await wavPeaks(path.join(dir, 'a.wav'));
+  assert.equal(w.peaks.length, 100);
+  assert.ok(w.peaks[10] === 0 && w.peaks[80] > 0.5, 'quiet first, then loud');
+
+  // The same sound as big-endian PCM ("twos") in a minimal MP4, split over two chunks.
+  const box = (type, ...parts) => { const body = Buffer.concat(parts); const hd = Buffer.alloc(8); hd.writeUInt32BE(body.length + 8, 0); hd.write(type, 4, 'latin1'); return Buffer.concat([hd, body]); };
+  const u32 = (...v) => { const b = Buffer.alloc(v.length * 4); v.forEach((x, i) => b.writeUInt32BE(x, i * 4)); return b; };
+  const pcm = Buffer.alloc(frames * 2); for (let i = 0; i < frames; i++) pcm.writeInt16BE(sample(i), i * 2);
+  const entry = Buffer.alloc(36); entry.writeUInt32BE(36, 0); entry.write('twos', 4, 'latin1'); entry.writeUInt16BE(1, 14); entry.writeUInt16BE(1, 24); entry.writeUInt16BE(16, 26); entry.writeUInt32BE(rate * 65536, 32);
+  const hdlr = Buffer.alloc(24); hdlr.write('soun', 8, 'latin1');
+  const ftyp = box('ftyp', Buffer.from('isom0000'));
+  const dataAt = ftyp.length + 8;
+  const moov = box('moov', box('trak', box('mdia', box('hdlr', hdlr), box('minf', box('stbl',
+    box('stsd', u32(0, 1), entry), box('stsc', u32(0, 1, 1, rate, 1)), box('stco', u32(0, 2, dataAt, dataAt + rate * 2)))))));
+  await write(path.join(dir, 'a.mp4'), Buffer.concat([ftyp, box('mdat', pcm), moov]));
+  const m = await mp4Peaks(path.join(dir, 'a.mp4'));
+  assert.deepEqual(m.peaks, w.peaks);
+  assert.equal(await mediaPeaks(path.join(dir, 'missing.mp4')), null);
+});

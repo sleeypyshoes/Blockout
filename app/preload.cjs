@@ -5,7 +5,7 @@ const call = (channel) => async (...args) => {
   return res.value;
 };
 contextBridge.exposeInMainWorld('blockout', {
-  meta: call('meta'), getSettings: call('settings:get'), setSettings: call('settings:set'), pick: call('pick'),
+  meta: call('meta'), getSettings: call('settings:get'), peaks: call('media:peaks'), setSettings: call('settings:set'), pick: call('pick'),
   plan: call('plan'), exportDraft: call('export'), open: call('open'),
   openPresenter: call('presenter:open'), getPresenter: call('presenter:get'), editPresenter: call('presenter:edit'),
   undoPresenter: call('presenter:undo'), closePresenter: call('presenter:close'), searchArchive: call('archive:search'),
