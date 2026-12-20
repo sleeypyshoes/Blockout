@@ -1,7 +1,7 @@
 {
   "name": "blockout",
   "productName": "Blockout",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Free, open-source B-roll, archive and graphics assistant. Reads your script, finds shots, and builds a draft timeline XML for Premiere, Resolve and Final Cut. Bring your own AI key, or use none.",
   "license": "MIT",
   "type": "module",
@@ -26,7 +26,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/sleeypyshoes/blockout.git"
+    "url": "https://github.com/sleeypyshoes/Blockout.git"
   },
   "build": {
     "appId": "com.sleeypyshoes.blockout",
@@ -68,7 +68,7 @@
       {
         "provider": "github",
         "owner": "sleeypyshoes",
-        "repo": "blockout",
+        "repo": "Blockout",
         "releaseType": "release"
       }
     ]

@@ -817,7 +817,7 @@ function wireSettings() {
   $('#auto-update').addEventListener('change', (e) => save({ autoUpdate: e.target.checked }));
   $('#min-width').addEventListener('change', (e) => save({ minWidth: +e.target.value }));
   $('#open-data').addEventListener('click', () => api.open(meta.userData));
-  $('#open-repo').addEventListener('click', () => api.open('https://github.com/sleeypyshoes/blockout'));
+  $('#open-repo').addEventListener('click', () => api.open('https://github.com/sleeypyshoes/Blockout'));
 }
 
 // ---------- Export ----------

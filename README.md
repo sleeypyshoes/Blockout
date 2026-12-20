@@ -68,7 +68,7 @@ You then review the plan on Blockout's own timeline. Each proposal is a block on
 
 ## Install on Windows
 
-Download `Blockout-Setup-x.y.z.exe` from the [latest release](https://github.com/sleeypyshoes/blockout/releases/latest) and run it. It installs for your user only (no admin needed) and adds Blockout to the Start menu and the desktop.
+Download `Blockout-Setup-x.y.z.exe` from the [latest release](https://github.com/sleeypyshoes/Blockout/releases/latest) and run it. It installs for your user only (no admin needed) and adds Blockout to the Start menu and the desktop.
 
 The installer is not code-signed yet, so Windows SmartScreen may say it is from an unknown publisher: choose **More info**, then **Run anyway**.
 
